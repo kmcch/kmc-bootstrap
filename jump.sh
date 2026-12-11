@@ -83,11 +83,11 @@ check_system() {
     local id ver arch
     # In einer Subshell, damit os-release keine Variablen des Scripts ueberschreibt
     # shellcheck source=/dev/null
-    id=$(. /etc/os-release && printf '%s' "${ID:-}")
+    id=$(. /etc/os-release && printf '%s' "${ID:-}") || id=''
     # shellcheck source=/dev/null
-    ver=$(. /etc/os-release && printf '%s' "${VERSION_ID:-}")
+    ver=$(. /etc/os-release && printf '%s' "${VERSION_ID:-}") || ver=''
     [ "$id" = 'ubuntu' ] || die 2 "nur fuer Ubuntu, gefunden: ${id:-unbekannt}"
-    arch=$(dpkg --print-architecture)
+    arch=$(dpkg --print-architecture) || arch=''
     [ "$arch" = 'amd64' ] || die 2 "nur fuer amd64, gefunden: $arch"
     log "System: Ubuntu $ver $arch, Hostname $(hostname)"
     [ "$ver" = '26.04' ] || log "WARN aufgebaut fuer Ubuntu 26.04, hier $ver"
@@ -100,8 +100,9 @@ check_net() {
     log 'Netz: ok'
 }
 
+# Leer, wenn das Paket fehlt: dpkg-query endet dann mit 1, das darf mit pipefail und set -e nicht abbrechen
 splashtop_version() {
-    dpkg-query -W -f='${Status} ${Version}\n' "$ST_PKG" 2>/dev/null |
+    { dpkg-query -W -f='${Status} ${Version}\n' "$ST_PKG" 2>/dev/null || true; } |
         awk '$1 == "install" && $3 == "installed" { print $4 }'
 }
 install_splashtop() {
@@ -126,7 +127,7 @@ install_splashtop() {
         mapfile -t debs < <(find "$TMP/x" -type f -name '*.deb')
         [ "${#debs[@]}" -eq 1 ] || die 3 "Splashtop-Paket enthaelt ${#debs[@]} statt genau einer .deb"
         deb=${debs[0]}
-        pkg=$(dpkg-deb -f "$deb" Package)
+        pkg=$(dpkg-deb -f "$deb" Package) || die 3 'Splashtop-Paket nicht lesbar (dpkg-deb)'
         [ "$pkg" = "$ST_PKG" ] || die 3 "Splashtop-Paket heisst $pkg statt $ST_PKG, nichts installiert"
         chmod -R a+rX "$TMP/x"
         run apt-get update || die 1 'apt-get update fehlgeschlagen'
@@ -151,7 +152,7 @@ deploy_splashtop() {
         return 0
     fi
     if [ -f "$ST_STATE" ]; then
-        when=$(cat "$ST_STATE")
+        when=$(cat "$ST_STATE") || when='?'
         log "Splashtop: schon deployed am $when, neuer Code nur bei Bedarf"
     fi
     for try in 1 2 3; do
@@ -207,13 +208,14 @@ ensure_firefox() {
     log "Firefox: $(firefox_version)"
 }
 firefox_version() {
-    snap list firefox 2>/dev/null | awk 'NR == 2 { print $2 }'
+    { snap list firefox 2>/dev/null || true; } | awk 'NR == 2 { print $2 }'
 }
 
 main_ip() {
     local ip
-    ip=$(ip -4 -o route get 1.1.1.1 2>/dev/null | awk '{ for (i = 1; i < NF; i++) if ($i == "src") { print $(i + 1); exit } }')
-    [ -n "$ip" ] || ip=$(hostname -I 2>/dev/null | awk '{ print $1 }')
+    ip=$({ ip -4 -o route get 1.1.1.1 2>/dev/null || true; } |
+        awk '{ for (i = 1; i < NF; i++) if ($i == "src") { print $(i + 1); exit } }')
+    [ -n "$ip" ] || ip=$({ hostname -I 2>/dev/null || true; } | awk '{ print $1 }')
     printf '%s' "${ip:-keine}"
 }
 

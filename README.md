@@ -12,4 +12,4 @@ curl -fsSL raw.githubusercontent.com/kmcch/kmc-bootstrap/main/j | sudo bash
 
 | Datei | SHA256 |
 |---|---|
-| `jump.sh`, `j` | `9f794df44a7110a1a97e014af5cacbe9f8f0e1801be12c1e3effa32aa7c3ac06` |
+| `jump.sh`, `j` | `5e90d795d548076596b08ad319af07d0a6f069c9747c483875d8c43095d534b5` |
