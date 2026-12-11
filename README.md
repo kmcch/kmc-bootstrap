@@ -5,11 +5,11 @@
 An der Konsole der VM, ohne Login:
 
 ```
-curl -fsSL kmcch.github.io/kmc-bootstrap/j | sudo bash
+curl -fsSL raw.githubusercontent.com/kmcch/kmc-bootstrap/main/j | sudo bash
 ```
 
 `j` und `jump.sh` sind byte-gleich.
 
 | Datei | SHA256 |
 |---|---|
-| `jump.sh`, `j` | `d4224e8dce439df7ac1a98ed2da84f46207ade42b4c2cb13552702fa9efc0403` |
+| `jump.sh`, `j` | `9f794df44a7110a1a97e014af5cacbe9f8f0e1801be12c1e3effa32aa7c3ac06` |

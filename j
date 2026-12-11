@@ -10,7 +10,7 @@
 #              aufgesetzt mit autoinstall/user-data
 # Aufruf:      sudo kmc-jump                    der Installer kopiert jump.sh von cidata.iso nach /usr/local/sbin
 #              sudo bash jump.sh
-#              curl -fsSL kmcch.github.io/kmc-bootstrap/j | sudo bash
+#              curl -fsSL raw.githubusercontent.com/kmcch/kmc-bootstrap/main/j | sudo bash
 #                                               oeffentliche Kopie, die Eingaben kommen dann von /dev/tty
 # Abfrage:     Splashtop Deploy-Code, verdeckt. Leer lassen = nicht deployen. Der Code steht nie in einer Datei, im Log
 #              oder in einer Ausgabe
